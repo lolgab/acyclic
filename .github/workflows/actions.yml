@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       scala_version:
-        description: 'Single Scala version to publish'
+        description: "Scala version to publish"
         required: true
         type: string
 
@@ -23,10 +23,11 @@ jobs:
         run: ./mill __.publishArtifacts + __.test
 
   publish-sonatype:
-    if: github.repository == 'com-lihaoyi/acyclic' && contains(github.ref, 'refs/tags/')
+    if: github.repository == 'com-lihaoyi/acyclic' && ((contains(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'))
     needs: test
     runs-on: ubuntu-latest
     env:
+      SCALA_VERSION: ${{ inputs.scala_version }}
       MILL_SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
       MILL_SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
       MILL_PGP_SECRET_BASE64: ${{ secrets.SONATYPE_PGP_PRIVATE_KEY }}
